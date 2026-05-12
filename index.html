@@ -1,0 +1,167 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Shave Time Planner</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #ffe4ec;
+  text-align: center;
+  padding: 20px;
+}
+
+h1 {
+  color: #d63384;
+}
+
+.container {
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  max-width: 400px;
+  margin: auto;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+input[type=range] {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.result {
+  margin-top: 20px;
+  text-align: left;
+}
+
+.result h2 {
+  color: #d63384;
+}
+
+.item {
+  margin: 5px 0;
+}
+
+.toggle {
+  margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🪒 Shave Time Planner</h1>
+
+<div class="container">
+
+  <p>How much time do you have?</p>
+
+  <input 
+    type="range" 
+    id="timeSlider" 
+    min="1" 
+    max="60" 
+    value="10"
+    oninput="updateTime(this.value); calculate(this.value)"
+  >
+
+  <p><strong><span id="timeDisplay">10</span> minutes</strong></p>
+
+  <div class="toggle">
+    <label>
+      <input type="checkbox" id="rushMode" onchange="calculate(timeSlider.value)">
+      Rush Mode ⚡
+    </label>
+  </div>
+
+  <div class="result" id="result"></div>
+
+</div>
+
+<script>
+function updateTime(val) {
+  document.getElementById("timeDisplay").innerText = val;
+}
+
+function calculate(time) {
+
+  time = parseInt(time);
+
+  let rush = document.getElementById("rushMode").checked;
+
+  let shaveTimes = {
+    fullLegs: rush ? 20 : 30,
+    lowerLegs: rush ? 5 : 8,
+    bikini: rush ? 3 : 5,
+    underarms: 2,
+    touchUp: 1
+  };
+
+  let remaining = time;
+  let plan = [];
+
+  // biggest → smallest logic
+  if (remaining >= shaveTimes.fullLegs) {
+    plan.push("✔ Full legs");
+    remaining -= shaveTimes.fullLegs;
+  } else if (remaining >= shaveTimes.lowerLegs) {
+    plan.push("✔ Lower legs (quick pass)");
+    remaining -= shaveTimes.lowerLegs;
+  }
+
+  if (remaining >= shaveTimes.bikini) {
+    plan.push("✔ Bikini line");
+    remaining -= shaveTimes.bikini;
+  }
+
+  if (remaining >= shaveTimes.underarms) {
+    plan.push("✔ Underarms");
+    remaining -= shaveTimes.underarms;
+  }
+
+  if (remaining >= shaveTimes.touchUp) {
+    plan.push("⚡ Quick touch-ups");
+    remaining -= shaveTimes.touchUp;
+  }
+
+  // fun messages
+  let messages = [
+    "Smooth operator 😎",
+    "Cutting it close!",
+    "Speed shaving champion ⚡",
+    "This might be risky 😬",
+    "Good enough to get by!"
+  ];
+
+  let randomMsg = messages[Math.floor(Math.random() * messages.length)];
+
+  // output
+  let resultHTML = `<h2>Your ${time}-Minute Plan</h2>`;
+
+  if (plan.length === 0) {
+    resultHTML += `<div class="item">😅 Maybe just wear pants today.</div>`;
+  } else {
+    plan.forEach(item => {
+      resultHTML += `<div class="item">${item}</div>`;
+    });
+  }
+
+  resultHTML += `<p><strong>Time left:</strong> ${remaining} min</p>`;
+  resultHTML += `<p>${randomMsg}</p>`;
+
+  document.getElementById("result").innerHTML = resultHTML;
+}
+
+// optional helper
+function calculateFromSlider() {
+  let time = document.getElementById("timeSlider").value;
+  calculate(parseInt(time));
+}
+
+// run once on load
+calculate(10);
+</script>
+
+</body>
+</html>
